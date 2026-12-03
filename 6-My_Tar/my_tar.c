@@ -1,4 +1,4 @@
-
+#include "header.h"
 
 
 
@@ -31,7 +31,7 @@ In -c, -r, or -u mode, each specified file or directory is added to the archive 
 Unless specifically stated otherwise, options are applicable in all operating modes:
 
 -f file  Read the archive from or write the archive to the specified file.
-         The filename can be standard input or standard output.
+The filename can be standard input or standard output.
 my_tar will not handle file inside subdirectory.
 
 Exit Status
