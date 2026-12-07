@@ -1,16 +1,21 @@
-CC = gcc
-NAME = my_tar
-CFLAGS = -Wall -Wextra -Werror -D_DEFAULT_SOURCE
+NAME	= my_tar
+CC	= gcc
+CFLAGS	= -Wall -Wextra -Werror -std=c11
 
-SRCS = main.c my_tar.c
-OBJS = $(SRCS:.c=.o)
+SRCS	= main.c \
+	  header.c \
+	  archive_io.c \
+	  ops_create.c \
+	  ops_extract.c
+
+OBJS	= $(SRCS:.c=.o)
 
 all: $(NAME)
 
 $(NAME): $(OBJS)
-	$(CC) $(CFLAGS) $(OBJS) -o $(NAME)
+	$(CC) $(CFLAGS) -o $(NAME) $(OBJS)
 
-%.o: %.c header.h
+%.o: %.c my_tar.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:

@@ -1,32 +1,86 @@
 #ifndef MY_TAR_H
 #define MY_TAR_H
 
-#define _POSIX_C_SOURCE 200809L
-
-#include <sys/types.h>
+#include <stddef.h>
 #include <sys/stat.h>
-#include <fcntl.h>
-#include <unistd.h>
-#include <dirent.h>
-#include <pwd.h>
-#include <grp.h>
-#include <utime.h>
+#include <sys/types.h>
 #include <time.h>
-#include <string.h>
-#include <stdlib.h>
-#include <stdio.h>
 
 #define BLOCK_SIZE 512
-#define NAME_MAX_LEN 100
-#define PREFIX_MAX_LEN 155
 
-enum tar_mode {
-    MODE_NONE = 0,
-    MODE_CREATE,
-    MODE_APPEND,
-    MODE_LIST,
-    MODE_UPDATE,
-    MODE_EXTRACT
-};
+/* Standard USTAR header layout (512 bytes) */
+typedef struct s_tar_header {
+	char	name[100];
+	char	mode[8];
+	char	uid[8];
+	char	gid[8];
+	char	size[12];
+	char	mtime[12];
+	char	chksum[8];
+	char	typeflag;
+	char	linkname[100];
+	char	magic[6];
+	char	version[2];
+	char	uname[32];
+	char	gname[32];
+	char	devmajor[8];
+	char	devminor[8];
+	char	prefix[155];
+	char	pad[12];
+}	t_tar_header;
+
+typedef enum e_mode {
+	MODE_NONE = 0,
+	MODE_CREATE,
+	MODE_APPEND,
+	MODE_LIST,
+	MODE_UPDATE,
+	MODE_EXTRACT
+}	t_mode;
+
+typedef struct s_opts {
+	t_mode		mode;
+	const char	*file;
+	int			argc;
+	char		**argv;
+	int			arg_start;
+}	t_opts;
+
+/* String & memory helpers (no global state) */
+size_t	tar_strlen(const char *s);
+int		tar_strcmp(const char *s1, const char *s2);
+int		tar_strncmp(const char *s1, const char *s2, size_t n);
+void	*tar_memcpy(void *dst, const void *src, size_t n);
+void	*tar_memset(void *b, int c, size_t len);
+char	*tar_strcpy(char *dst, const char *src);
+char	*tar_strcat(char *dst, const char *src);
+void	put_err(const char *msg);
+void	put_err2(const char *a, const char *b);
+void	put_err3(const char *a, const char *b, const char *c);
+void	put_out(const char *s);
+
+/* Header & checksum utilities */
+unsigned long	parse_octal(const char *buf, size_t len);
+void			write_octal(char *buf, size_t len, unsigned long val);
+unsigned int	compute_checksum(const t_tar_header *hdr);
+int				verify_checksum(const t_tar_header *hdr);
+int				is_zero_block(const unsigned char *buf);
+int				build_header(t_tar_header *hdr, const char *path,
+					const struct stat *st);
+
+/* Archive I/O & lookup */
+int		open_archive_read(const char *path);
+int		open_archive_write(const char *path, int truncate_flag);
+ssize_t	read_full(int fd, void *buf, size_t count);
+int		write_full(int fd, const void *buf, size_t count);
+int		write_zero_blocks(int fd, int count);
+off_t	find_eoa_offset(int fd);
+int		find_entry_mtime(int fd, const char *name, time_t *out_mtime);
+
+/* Operations */
+int		run_create(const t_opts *opts);
+int		run_append_or_update(const t_opts *opts, int only_if_newer);
+int		run_list(const t_opts *opts);
+int		run_extract(const t_opts *opts);
 
 #endif
