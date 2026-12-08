@@ -63,8 +63,8 @@ ssize_t	read_full(int fd, void *buf, size_t count)
 int	write_full(int fd, const void *buf, size_t count)
 {
 	const unsigned char	*p;
-	size_t				total;
-	ssize_t				n;
+	size_t total;
+	ssize_t	n;
 
 	p = (const unsigned char *)buf;
 	total = 0;
@@ -85,7 +85,7 @@ int	write_full(int fd, const void *buf, size_t count)
 int	write_zero_blocks(int fd, int count)
 {
 	unsigned char	zero[BLOCK_SIZE];
-	int				i;
+	int i;
 
 	tar_memset(zero, 0, sizeof(zero));
 	i = 0;
@@ -101,9 +101,9 @@ int	write_zero_blocks(int fd, int count)
 off_t	find_eoa_offset(int fd)
 {
 	unsigned char	block[BLOCK_SIZE];
-	ssize_t			n;
-	off_t			pos;
-	int				zero_run;
+	ssize_t	n;
+	off_t	pos;
+	int	zero_run;
 
 	if (lseek(fd, 0, SEEK_SET) < 0)
 		return (-1);
