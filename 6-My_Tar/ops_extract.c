@@ -1,16 +1,4 @@
-#define _POSIX_C_SOURCE 200809L
-
 #include "my_tar.h"
-#include <fcntl.h>
-#include <unistd.h>
-#include <utime.h>
-
-#if defined(_WIN32)
-# include <io.h>
-# define TAR_MKDIR(path, mode) mkdir(path)
-#else
-# define TAR_MKDIR(path, mode) mkdir((path), (mode))
-#endif
 
 static int	skip_data_blocks(int fd, unsigned long fsize)
 {

@@ -1,26 +1,4 @@
-#define _POSIX_C_SOURCE 200809L
-
 #include "my_tar.h"
-#include <unistd.h>
-
-#if defined(__has_include)
-# if __has_include(<pwd.h>)
-#  include <pwd.h>
-#  define HAS_PWD_H 1
-# endif
-# if __has_include(<grp.h>)
-#  include <grp.h>
-#  define HAS_GRP_H 1
-# endif
-# if __has_include(<sys/sysmacros.h>)
-#  include <sys/sysmacros.h>
-#  define HAS_SYSMACROS_H 1
-# endif
-#endif
-
-#ifndef S_ISLNK
-# define S_ISLNK(mode) (0)
-#endif
 
 size_t	tar_strlen(const char *s)
 {

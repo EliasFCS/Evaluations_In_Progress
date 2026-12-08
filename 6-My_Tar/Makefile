@@ -3,7 +3,7 @@ CC	= gcc
 CFLAGS	= -Wall -Wextra -Werror -std=c11
 
 SRCS	= main.c \
-	  header.c \
+	  utils.c \
 	  archive_io.c \
 	  ops_create.c \
 	  ops_extract.c

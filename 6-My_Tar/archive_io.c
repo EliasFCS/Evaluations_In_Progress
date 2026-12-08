@@ -1,7 +1,4 @@
 #include "my_tar.h"
-#include <errno.h>
-#include <fcntl.h>
-#include <unistd.h>
 
 int	open_archive_read(const char *path)
 {

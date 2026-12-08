@@ -1,14 +1,50 @@
 #ifndef MY_TAR_H
 #define MY_TAR_H
 
+#define _POSIX_C_SOURCE 200809L
+
 #include <stddef.h>
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <time.h>
+#include <dirent.h>
+#include <fcntl.h>
+#include <unistd.h>
+#include <utime.h>
+#include <errno.h>
+
+#if defined(__has_include)
+# if __has_include(<pwd.h>)
+#  include <pwd.h>
+#  define HAS_PWD_H 1
+# endif
+# if __has_include(<grp.h>)
+#  include <grp.h>
+#  define HAS_GRP_H 1
+# endif
+# if __has_include(<sys/sysmacros.h>)
+#  include <sys/sysmacros.h>
+#  define HAS_SYSMACROS_H 1
+# endif
+#endif
+
+#ifndef S_ISLNK
+# define S_ISLNK(mode) (0)
+#endif
+
+#if defined(_WIN32) && !defined(lstat)
+# define lstat(path, st) stat((path), (st))
+#endif
+
+#if defined(_WIN32)
+# include <io.h>
+# define TAR_MKDIR(path, mode) mkdir(path)
+#else
+# define TAR_MKDIR(path, mode) mkdir((path), (mode))
+#endif
 
 #define BLOCK_SIZE 512
 
-/* Standard USTAR header layout (512 bytes) */
 typedef struct s_tar_header {
 	char	name[100];
 	char	mode[8];
@@ -46,7 +82,6 @@ typedef struct s_opts {
 	int			arg_start;
 }	t_opts;
 
-/* String & memory helpers (no global state) */
 size_t	tar_strlen(const char *s);
 int		tar_strcmp(const char *s1, const char *s2);
 int		tar_strncmp(const char *s1, const char *s2, size_t n);
@@ -59,7 +94,6 @@ void	put_err2(const char *a, const char *b);
 void	put_err3(const char *a, const char *b, const char *c);
 void	put_out(const char *s);
 
-/* Header & checksum utilities */
 unsigned long	parse_octal(const char *buf, size_t len);
 void			write_octal(char *buf, size_t len, unsigned long val);
 unsigned int	compute_checksum(const t_tar_header *hdr);
@@ -68,7 +102,6 @@ int				is_zero_block(const unsigned char *buf);
 int				build_header(t_tar_header *hdr, const char *path,
 					const struct stat *st);
 
-/* Archive I/O & lookup */
 int		open_archive_read(const char *path);
 int		open_archive_write(const char *path, int truncate_flag);
 ssize_t	read_full(int fd, void *buf, size_t count);
@@ -77,7 +110,6 @@ int		write_zero_blocks(int fd, int count);
 off_t	find_eoa_offset(int fd);
 int		find_entry_mtime(int fd, const char *name, time_t *out_mtime);
 
-/* Operations */
 int		run_create(const t_opts *opts);
 int		run_append_or_update(const t_opts *opts, int only_if_newer);
 int		run_list(const t_opts *opts);

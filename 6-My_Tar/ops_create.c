@@ -1,13 +1,4 @@
-#define _POSIX_C_SOURCE 200809L
-
 #include "my_tar.h"
-#include <dirent.h>
-#include <fcntl.h>
-#include <unistd.h>
-
-#if defined(_WIN32) && !defined(lstat)
-# define lstat(path, st) stat((path), (st))
-#endif
 
 static int	write_file_entry(int out_fd, const char *path, const struct stat *st)
 {
