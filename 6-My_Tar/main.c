@@ -30,16 +30,24 @@ static int	parse_args(int argc, char **argv, t_opts *opts)
 		j = 1;
 		while (argv[i][j] != '\0')
 		{
-			if (argv[i][j] == 'c' && set_mode(&opts->mode, MODE_CREATE) != 0)
-				return (1);
-			else if (argv[i][j] == 'r' && set_mode(&opts->mode, MODE_APPEND) != 0)
-				return (1);
-			else if (argv[i][j] == 't' && set_mode(&opts->mode, MODE_LIST) != 0)
-				return (1);
-			else if (argv[i][j] == 'u' && set_mode(&opts->mode, MODE_UPDATE) != 0)
-				return (1);
-			else if (argv[i][j] == 'x' && set_mode(&opts->mode, MODE_EXTRACT) != 0)
-				return (1);
+			if (argv[i][j] == 'c' || argv[i][j] == 'r' || argv[i][j] == 't'
+				|| argv[i][j] == 'u' || argv[i][j] == 'x')
+			{
+				t_mode	chosen;
+
+				if (argv[i][j] == 'c')
+					chosen = MODE_CREATE;
+				else if (argv[i][j] == 'r')
+					chosen = MODE_APPEND;
+				else if (argv[i][j] == 't')
+					chosen = MODE_LIST;
+				else if (argv[i][j] == 'u')
+					chosen = MODE_UPDATE;
+				else
+					chosen = MODE_EXTRACT;
+				if (set_mode(&opts->mode, chosen) != 0)
+					return (1);
+			}
 			else if (argv[i][j] == 'f')
 			{
 				if (argv[i][j + 1] != '\0')

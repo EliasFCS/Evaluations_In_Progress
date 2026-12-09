@@ -87,6 +87,19 @@ char	*tar_strcat(char *dst, const char *src)
 	return (dst);
 }
 
+void	tar_strncpy(char *dst, const char *src, size_t max_chars)
+{
+	size_t	i;
+
+	i = 0;
+	while (i < max_chars && src[i] != '\0')
+	{
+		dst[i] = src[i];
+		i++;
+	}
+	dst[i] = '\0';
+}
+
 void	put_err(const char *msg)
 {
 	write(STDERR_FILENO, msg, tar_strlen(msg));
@@ -188,6 +201,120 @@ int	is_zero_block(const unsigned char *buf)
 	return (1);
 }
 
+static size_t	trimmed_len(const char *s)
+{
+	size_t	len;
+
+	len = tar_strlen(s);
+	while (len > 1 && s[len - 1] == '/')
+		len--;
+	return (len);
+}
+
+int	names_match_norm(const char *a, const char *b)
+{
+	size_t	la;
+	size_t	lb;
+
+	la = trimmed_len(a);
+	lb = trimmed_len(b);
+	return (la == lb && tar_strncmp(a, b, la) == 0);
+}
+
+int	entry_matches_arg(const char *entry_name, const char *arg)
+{
+	size_t	le;
+	size_t	la;
+
+	le = trimmed_len(entry_name);
+	la = trimmed_len(arg);
+	if (la == 0)
+		return (0);
+	if (le == la && tar_strncmp(entry_name, arg, la) == 0)
+		return (1);
+	if (la == 1 && arg[0] == '/' && entry_name[0] == '/')
+		return (1);
+	if (le > la && entry_name[la] == '/' && tar_strncmp(entry_name, arg, la) == 0)
+		return (1);
+	return (0);
+}
+
+void	extract_header_name(const t_tar_header *hdr, char *out, size_t out_cap)
+{
+	size_t	plen;
+	size_t	nlen;
+	size_t	pos;
+
+	if (out_cap == 0)
+		return ;
+	plen = 0;
+	while (plen < sizeof(hdr->prefix) && hdr->prefix[plen] != '\0')
+		plen++;
+	nlen = 0;
+	while (nlen < sizeof(hdr->name) && hdr->name[nlen] != '\0')
+		nlen++;
+	pos = 0;
+	if (plen > 0)
+	{
+		size_t	copy_p;
+
+		copy_p = plen < out_cap - 1 ? plen : out_cap - 1;
+		tar_memcpy(out, hdr->prefix, copy_p);
+		pos = copy_p;
+		if (pos < out_cap - 1 && hdr->prefix[plen - 1] != '/')
+			out[pos++] = '/';
+	}
+	if (nlen > 0 && pos < out_cap - 1)
+	{
+		size_t	copy_n;
+
+		copy_n = nlen < (out_cap - 1 - pos) ? nlen : (out_cap - 1 - pos);
+		tar_memcpy(out + pos, hdr->name, copy_n);
+		pos += copy_n;
+	}
+	out[pos] = '\0';
+}
+
+static int	set_header_path(t_tar_header *hdr, const char *path, int is_dir)
+{
+	size_t	path_len;
+	char	full[258];
+	size_t	full_len;
+	size_t	split;
+
+	path_len = tar_strlen(path);
+	if (path_len == 0 || path_len > 255)
+		return (1);
+	tar_strcpy(full, path);
+	full_len = path_len;
+	if (is_dir && full[full_len - 1] != '/')
+	{
+		if (full_len + 1 > 255)
+			return (1);
+		full[full_len++] = '/';
+		full[full_len] = '\0';
+	}
+	if (full_len < sizeof(hdr->name))
+	{
+		tar_memcpy(hdr->name, full, full_len);
+		return (0);
+	}
+	split = full_len - 1;
+	while (split > 0)
+	{
+		if (full[split] == '/' && split <= sizeof(hdr->prefix)
+			&& (full_len - split - 1) > 0
+			&& (full_len - split - 1) < sizeof(hdr->name))
+		{
+			tar_memcpy(hdr->prefix, full, split);
+			tar_memcpy(hdr->name, full + split + 1, full_len - split - 1);
+			return (0);
+		}
+		split--;
+	}
+	return (1);
+}
+
 static void	format_octal_field(char *dst, size_t cap, unsigned long val)
 {
 	size_t	pos;
@@ -209,21 +336,16 @@ static void	format_octal_field(char *dst, size_t cap, unsigned long val)
 
 int	build_header(t_tar_header *hdr, const char *path, const struct stat *st)
 {
-	size_t	path_len;
-
 	tar_memset(hdr, 0, sizeof(*hdr));
-	path_len = tar_strlen(path);
-	if (path_len >= sizeof(hdr->name))
+	if (set_header_path(hdr, path, S_ISDIR(st->st_mode)) != 0)
 	{
 		put_err2("my_tar: ", path);
 		put_err(": File name too long\n");
 		return (1);
 	}
-	tar_strcpy(hdr->name, path);
 	write_octal(hdr->mode, sizeof(hdr->mode), (unsigned long)(st->st_mode & 07777));
 	write_octal(hdr->uid, sizeof(hdr->uid), (unsigned long)st->st_uid);
 	write_octal(hdr->gid, sizeof(hdr->gid), (unsigned long)st->st_gid);
-
 	if (S_ISREG(st->st_mode))
 	{
 		hdr->typeflag = '0';
@@ -232,24 +354,29 @@ int	build_header(t_tar_header *hdr, const char *path, const struct stat *st)
 	else if (S_ISDIR(st->st_mode))
 	{
 		hdr->typeflag = '5';
-		if (path_len + 1 < sizeof(hdr->name) && hdr->name[path_len - 1] != '/')
-			tar_strcat(hdr->name, "/");
 		write_octal(hdr->size, sizeof(hdr->size), 0UL);
 	}
 	else if (S_ISLNK(st->st_mode))
 	{
 #if !defined(_WIN32)
+		char	linkbuf[101];
 		ssize_t	len;
 
 		hdr->typeflag = '2';
-		len = readlink(path, hdr->linkname, sizeof(hdr->linkname) - 1);
+		len = readlink(path, linkbuf, sizeof(linkbuf));
 		if (len < 0)
 		{
 			put_err2("my_tar: ", path);
 			put_err(": Cannot readlink\n");
 			return (1);
 		}
-		hdr->linkname[len] = '\0';
+		if (len >= (ssize_t)sizeof(hdr->linkname))
+		{
+			put_err2("my_tar: ", path);
+			put_err(": Link name too long\n");
+			return (1);
+		}
+		tar_memcpy(hdr->linkname, linkbuf, (size_t)len);
 		write_octal(hdr->size, sizeof(hdr->size), 0UL);
 #else
 		hdr->typeflag = '0';
@@ -261,21 +388,19 @@ int	build_header(t_tar_header *hdr, const char *path, const struct stat *st)
 		hdr->typeflag = '0';
 		write_octal(hdr->size, sizeof(hdr->size), 0UL);
 	}
-
 	write_octal(hdr->mtime, sizeof(hdr->mtime),
 		(unsigned long)(st->st_mtime > 0 ? st->st_mtime : 0));
 	tar_memcpy(hdr->magic, "ustar", 5);
 	hdr->magic[5] = '\0';
 	hdr->version[0] = '0';
 	hdr->version[1] = '0';
-
 #ifdef HAS_PWD_H
 	{
 		struct passwd	*pw;
 
 		pw = getpwuid(st->st_uid);
 		if (pw && pw->pw_name)
-			tar_strcpy(hdr->uname, pw->pw_name);
+			tar_strncpy(hdr->uname, pw->pw_name, sizeof(hdr->uname) - 1);
 	}
 #endif
 #ifdef HAS_GRP_H
@@ -284,7 +409,7 @@ int	build_header(t_tar_header *hdr, const char *path, const struct stat *st)
 
 		gr = getgrgid(st->st_gid);
 		if (gr && gr->gr_name)
-			tar_strcpy(hdr->gname, gr->gr_name);
+			tar_strncpy(hdr->gname, gr->gr_name, sizeof(hdr->gname) - 1);
 	}
 #endif
 #ifdef HAS_SYSMACROS_H
