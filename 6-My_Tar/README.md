@@ -681,6 +681,9 @@ static void	apply_and_free_dir_metas(t_dir_meta *head)
 >
 > ```bash
 > ./my_tar -tf file.tar
+> ```
+>
+> ```bash
 > ./my_tar -tf file.tar source.c source.h
 > ```
 >
@@ -698,6 +701,8 @@ static void	apply_and_free_dir_metas(t_dir_meta *head)
 >
 > ```bash
 > ./my_tar -rf file.tar other.c
+> ```
+> ```bash
 > ./my_tar -uf file.tar source.c
 > ```
 >
