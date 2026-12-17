@@ -30,7 +30,7 @@
 >
 > - [x] My Ls
 > 
-> - [ ] My Tar
+> - [x] My Tar
 >
 > - [ ] My Readline
 >
