@@ -97,7 +97,7 @@
 #include <csignal>
 #include "raylib.h"
 
-int Screen_Width = 450, Screen_Height = 800, Windows_Pos_x = 0, Windows_Pos_y = 0;
+int Window_Width = 450, Window_Height = 800, Window_Pos_x = 0, Window_Pos_y = 0;
 char *Project_Title = "3D Cube Sandbox";
 int Max_FPS = 60;
 Vector3 User_Position = { 0.0f, 1.0f, 0.0f };

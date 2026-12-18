@@ -3,7 +3,27 @@
 void Loop_Project() {
     while (!WindowShouldClose()) {
 
-        UpdateCamera(&camera, CAMERA_ORBITAL);
+        if (IsKeyPressed(KEY_F11) ||
+            ((IsKeyDown(KEY_LEFT_ALT) || IsKeyDown(KEY_RIGHT_ALT)) && IsKeyPressed(KEY_ENTER))) {
+            int monitor = GetCurrentMonitor();
+
+            if (!IsWindowFullscreen()) {
+                
+                WindowWidth = GetScreenWidth();
+                WindowHeight = GetScreenHeight();
+
+                
+                SetWindowSize(GetMonitorWidth(monitor), GetMonitorHeight(monitor));
+                ToggleFullscreen();
+            } else {
+                ToggleFullscreen();
+                SetWindowSize(WindowWidth, WindowHeight);
+            }
+        }
+
+        int currentW = GetScreenWidth(); //
+        int currentH = GetScreenHeight(); //
+
         if (IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_D)) Pos.x += speed * dt;
         if (IsKeyDown(KEY_LEFT)  || IsKeyDown(KEY_A)) Pos.x -= speed * dt;
         if (IsKeyDown(KEY_UP)    || IsKeyDown(KEY_Z)) Pos.z -= speed * dt;
@@ -29,6 +49,7 @@ void Loop_Project() {
             EndMode3D();
 
             DrawText("3D Cube Sandbox", 10, 10, 20, DARKGRAY);
+            DrawText(TextFormat("Size: %d x %d (F11 For fullscreen)", currentW, currentH), 20, 20, 20, DARKGRAY);
             DrawFPS(10, 40);
         EndDrawing();
     }
