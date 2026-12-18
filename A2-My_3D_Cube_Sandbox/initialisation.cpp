@@ -1,10 +1,5 @@
 #include "header.hpp"
 
-int Screen_Width = 450, Screen_Height = 800, Windows_Pos_x = 0, Windows_Pos_y = 0;
-char *Project_Title = "My 3D Cube Sandbox";
-int Max_FPS = 60;
-
-
 void Initialize_Project() {
   void InitWindow(int Screen_Width, int Screen_Height, const char *Project_Title);
   void SetWindowPosition(int Windows_Pos_x, int Windows_Pos_y);

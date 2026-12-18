@@ -1,8 +1,21 @@
 #include "header.hpp"
 
 void Loop_Project() {
-  while (!WindowShouldClose()) {
+    while (!WindowShouldClose()) {
+
         UpdateCamera(&camera, CAMERA_ORBITAL);
+        if (IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_D)) Pos.x += speed * dt;
+        if (IsKeyDown(KEY_LEFT)  || IsKeyDown(KEY_A)) Pos.x -= speed * dt;
+        if (IsKeyDown(KEY_UP)    || IsKeyDown(KEY_Z)) Pos.z -= speed * dt;
+        if (IsKeyDown(KEY_DOWN)  || IsKeyDown(KEY_S)) Pos.z += speed * dt;
+
+        if (IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) {
+            DisableCursor();
+            UpdateCamera(&camera, CAMERA_FREE);
+        } else {
+            EnableCursor();  
+        }
+
 
         BeginDrawing();
             ClearBackground(RAYWHITE);
@@ -15,7 +28,7 @@ void Loop_Project() {
                 DrawGrid(20, 1.0f);
             EndMode3D();
 
-            DrawText("3D cube in rotation with with raylib", 10, 10, 20, DARKGRAY);
+            DrawText("3D Cube Sandbox", 10, 10, 20, DARKGRAY);
             DrawFPS(10, 40);
         EndDrawing();
     }
