@@ -1,8 +1,8 @@
 #include "header.hpp"
 
 void Initialize_Project() {
-  SetConfigFlags(FLAG_WINDOW_RESIZABLE);
-  InitWindow(Window_Width, Window_Height, Project_Title);
-  SetWindowPosition(Window_Pos_x, Window_Pos_y);
-  SetTargetFPS(Max_FPS); 
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_MSAA_4X_HINT);
+    InitWindow(App.Window_Width, App.Window_Height, App.Project_Title);
+    SetWindowPosition(App.Window_Pos_X, App.Window_Pos_Y);
+    SetTargetFPS(App.Max_FPS);
 }
