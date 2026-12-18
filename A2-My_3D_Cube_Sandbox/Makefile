@@ -1,7 +1,10 @@
 CXX      := g++
 CXXFLAGS := -std=c++20 -Wall -Wextra -Werror -MMD -MP
 LDFLAGS  :=
-LDLIBS   :=
+PKG_CONFIG ?= pkg-config
+RAYLIB_CFLAGS := $(shell $(PKG_CONFIG) --cflags raylib)
+RAYLIB_LIBS   := $(shell $(PKG_CONFIG) --libs raylib)
+LDLIBS   := $(RAYLIB_LIBS)
 
 TARGET   := app
 SRCS     := main.cpp initialisation.cpp loop.cpp
@@ -16,7 +19,7 @@ $(TARGET): $(OBJS)
 	$(CXX) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
 %.o: %.cpp
-	$(CXX) $(CXXFLAGS) -c $< -o $@
+	$(CXX) $(CXXFLAGS) $(RAYLIB_CFLAGS) -c $< -o $@
 
 -include $(DEPS)
 

@@ -2,6 +2,7 @@
 
 void Loop_Project() {
     while (!WindowShouldClose()) {
+        dt = GetFrameTime();
 
         if (IsKeyPressed(KEY_F11) ||
             ((IsKeyDown(KEY_LEFT_ALT) || IsKeyDown(KEY_RIGHT_ALT)) && IsKeyPressed(KEY_ENTER))) {
@@ -9,25 +10,25 @@ void Loop_Project() {
 
             if (!IsWindowFullscreen()) {
                 
-                WindowWidth = GetScreenWidth();
-                WindowHeight = GetScreenHeight();
+                Window_Width = GetScreenWidth();
+                Window_Height = GetScreenHeight();
 
                 
                 SetWindowSize(GetMonitorWidth(monitor), GetMonitorHeight(monitor));
                 ToggleFullscreen();
             } else {
                 ToggleFullscreen();
-                SetWindowSize(WindowWidth, WindowHeight);
+                SetWindowSize(Window_Width, Window_Height);
             }
         }
 
         int currentW = GetScreenWidth(); //
         int currentH = GetScreenHeight(); //
 
-        if (IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_D)) Pos.x += speed * dt;
-        if (IsKeyDown(KEY_LEFT)  || IsKeyDown(KEY_A)) Pos.x -= speed * dt;
-        if (IsKeyDown(KEY_UP)    || IsKeyDown(KEY_Z)) Pos.z -= speed * dt;
-        if (IsKeyDown(KEY_DOWN)  || IsKeyDown(KEY_S)) Pos.z += speed * dt;
+        if (IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_D)) User_Position.x += speed * dt;
+        if (IsKeyDown(KEY_LEFT)  || IsKeyDown(KEY_A)) User_Position.x -= speed * dt;
+        if (IsKeyDown(KEY_UP)    || IsKeyDown(KEY_Z)) User_Position.z -= speed * dt;
+        if (IsKeyDown(KEY_DOWN)  || IsKeyDown(KEY_S)) User_Position.z += speed * dt;
 
         if (IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) {
             DisableCursor();
@@ -43,8 +44,8 @@ void Loop_Project() {
 
             BeginMode3D(camera);
                 DrawPlane((Vector3){ 0.0f, 0.0f, 0.0f }, (Vector2){ 32.0f, 32.0f }, LIGHTGRAY);
-                DrawCube((Vector3){ 0.0f, 1.0f, 0.0f }, 2.0f, 2.0f, 2.0f, RED);
-                DrawCubeWires((Vector3){ 0.0f, 1.0f, 0.0f }, 2.0f, 2.0f, 2.0f, MAROON);
+                DrawCube(User_Position, 2.0f, 2.0f, 2.0f, RED);
+                DrawCubeWires(User_Position, 2.0f, 2.0f, 2.0f, MAROON);
                 DrawGrid(20, 1.0f);
             EndMode3D();
 

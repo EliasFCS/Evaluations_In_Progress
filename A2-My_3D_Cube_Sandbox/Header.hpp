@@ -97,18 +97,21 @@
 #include <csignal>
 #include "raylib.h"
 
-int Window_Width = 450, Window_Height = 800, Window_Pos_x = 0, Window_Pos_y = 0;
-char *Project_Title = "3D Cube Sandbox";
-int Max_FPS = 60;
-Vector3 User_Position = { 0.0f, 1.0f, 0.0f };
-float speed = 300.0f;
-float dt = GetFrameTime();
+inline int Window_Width = 450, Window_Height = 800, Window_Pos_x = 0, Window_Pos_y = 0;
+inline const char *Project_Title = "3D Cube Sandbox";
+inline int Max_FPS = 60;
+inline Vector3 User_Position = { 0.0f, 1.0f, 0.0f };
+inline float speed = 300.0f;
+inline float dt = 0.0f;
+inline Camera3D camera = {
+    .position = { 10.0f, 10.0f, 10.0f },
+    .target = { 0.0f, 0.0f, 0.0f },
+    .up = { 0.0f, 1.0f, 0.0f },
+    .fovy = 45.0f,
+    .projection = CAMERA_PERSPECTIVE
+};
 
-Camera3D camera = { 0 };
-    camera.position = { 10.0f, 10.0f, 10.0f };
-    camera.target = { 0.0f, 0.0f, 0.0f };      
-    camera.up = { 0.0f, 1.0f, 0.0f };          
-    camera.fovy = 45.0f;                       
-    camera.projection = CAMERA_PERSPECTIVE;
+void Initialize_Project();
+void Loop_Project();
 
 #endif
