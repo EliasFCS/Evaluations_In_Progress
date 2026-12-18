@@ -51,13 +51,15 @@
 > - [ ] Saône Local
 >
 > ---
->
+> <br />
 > <br />
 >
 > #### Bonus:
 > <br />
 >
 > - [ ] My Calculator
+>
+> <br />
 >
 > - [ ] My 3D Cube Sandbox
 >
