@@ -4,7 +4,7 @@ LDFLAGS  :=
 LDLIBS   :=
 
 TARGET   := app
-SRCS     := main.cpp utils.cpp
+SRCS     := main.cpp initialisation.cpp loop.cpp
 OBJS     := $(SRCS:.cpp=.o)
 DEPS     := $(SRCS:.cpp=.d)
 
