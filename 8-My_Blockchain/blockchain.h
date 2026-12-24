@@ -2,7 +2,6 @@
 # define BLOCKCHAIN_H
 
 # define BACKUP_FILE "my_blockchain.bak"
-# define BACKUP_MAGIC 0x4243484E
 
 # define ERR_RESOURCES 1
 # define ERR_NODE_EXISTS 2
@@ -30,15 +29,18 @@ typedef struct s_blockchain
 	int		node_count;
 }	t_blockchain;
 
-/* util.c */
 int		str_len(const char *s);
 int		str_eq(const char *a, const char *b);
 char	*str_dup(const char *s);
+int		write_all_fd(int fd, const void *buf, int len);
+int		put_str_fd(int fd, const char *s);
+int		put_nbr_fd(int fd, int n);
+void	put_str(const char *s);
+void	put_nbr(int n);
 int		parse_int(const char *s, int *out);
 char	*read_line_stdin(int *eof);
 int		print_err(int code);
 
-/* chain.c */
 t_node	*find_node(t_blockchain *bc, int nid);
 int		node_has_block(t_node *node, const char *bid);
 int		add_node(t_blockchain *bc, int nid);
@@ -50,11 +52,9 @@ int		is_synchronized(t_blockchain *bc);
 int		sync_blockchain(t_blockchain *bc);
 void	free_blockchain(t_blockchain *bc);
 
-/* persistence.c */
 int		load_backup(t_blockchain *bc);
 int		save_backup(t_blockchain *bc);
 
-/* commands.c */
 int		execute_command(t_blockchain *bc, char *line, int *should_quit);
 
 #endif

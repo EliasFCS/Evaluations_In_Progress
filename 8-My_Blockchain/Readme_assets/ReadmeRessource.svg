@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Blockchain Icon">
+  <defs>
+    <linearGradient id="BlockGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D97706" />
+      <stop offset="50%" stop-color="#92400E" />
+      <stop offset="100%" stop-color="#1C1917" />
+    </linearGradient>
+  </defs>
+  <line x1="62" y1="62" x2="100" y2="100" stroke="#FBBF24" stroke-width="7" stroke-linecap="round" />
+  <line x1="100" y1="100" x2="138" y2="138" stroke="#FBBF24" stroke-width="7" stroke-linecap="round" />
+  <rect x="24" y="24" width="52" height="52" rx="10" fill="url(#BlockGrad)" stroke="#FBBF24" stroke-width="4" />
+  <rect x="74" y="74" width="52" height="52" rx="10" fill="url(#BlockGrad)" stroke="#FBBF24" stroke-width="4" />
+  <rect x="124" y="124" width="52" height="52" rx="10" fill="url(#BlockGrad)" stroke="#FBBF24" stroke-width="4" />
+  <rect x="37" y="42" width="26" height="5" rx="2.5" fill="#FEF3C7" />
+  <rect x="37" y="53" width="18" height="5" rx="2.5" fill="#FDE68A" />
+  <rect x="87" y="92" width="26" height="5" rx="2.5" fill="#FEF3C7" />
+  <rect x="87" y="103" width="18" height="5" rx="2.5" fill="#FDE68A" />
+  <rect x="137" y="142" width="26" height="5" rx="2.5" fill="#FEF3C7" />
+  <rect x="137" y="153" width="18" height="5" rx="2.5" fill="#FDE68A" />
+</svg>

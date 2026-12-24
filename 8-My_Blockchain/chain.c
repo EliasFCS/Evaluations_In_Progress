@@ -1,6 +1,22 @@
 #include <stdlib.h>
 #include "blockchain.h"
 
+static void	free_node_blocks(t_node *node)
+{
+	t_block	*blk;
+	t_block	*next_blk;
+
+	blk = node->blocks;
+	while (blk)
+	{
+		next_blk = blk->next;
+		free(blk->bid);
+		free(blk);
+		blk = next_blk;
+	}
+	node->blocks = NULL;
+}
+
 t_node	*find_node(t_blockchain *bc, int nid)
 {
 	t_node	*cur;
@@ -51,6 +67,7 @@ static int	count_blocks(t_node *node)
 int	add_node(t_blockchain *bc, int nid)
 {
 	t_node	*node;
+	t_node	*cur;
 
 	if (find_node(bc, nid))
 		return (ERR_NODE_EXISTS);
@@ -59,8 +76,16 @@ int	add_node(t_blockchain *bc, int nid)
 		return (ERR_RESOURCES);
 	node->nid = nid;
 	node->blocks = NULL;
-	node->next = bc->nodes;
-	bc->nodes = node;
+	node->next = NULL;
+	if (!bc->nodes)
+		bc->nodes = node;
+	else
+	{
+		cur = bc->nodes;
+		while (cur->next)
+			cur = cur->next;
+		cur->next = node;
+	}
 	bc->node_count++;
 	return (0);
 }
@@ -69,8 +94,6 @@ int	rm_node(t_blockchain *bc, int nid)
 {
 	t_node	*cur;
 	t_node	*prev;
-	t_block	*blk;
-	t_block	*tmp;
 
 	prev = NULL;
 	cur = bc->nodes;
@@ -82,14 +105,7 @@ int	rm_node(t_blockchain *bc, int nid)
 				prev->next = cur->next;
 			else
 				bc->nodes = cur->next;
-			blk = cur->blocks;
-			while (blk)
-			{
-				tmp = blk->next;
-				free(blk->bid);
-				free(blk);
-				blk = tmp;
-			}
+			free_node_blocks(cur);
 			free(cur);
 			bc->node_count--;
 			return (0);
@@ -109,6 +125,7 @@ int	rm_all_nodes(t_blockchain *bc)
 int	add_block_to_node(t_node *node, const char *bid)
 {
 	t_block	*blk;
+	t_block	*cur;
 
 	if (!node)
 		return (ERR_NO_NODE);
@@ -123,8 +140,16 @@ int	add_block_to_node(t_node *node, const char *bid)
 		free(blk);
 		return (ERR_RESOURCES);
 	}
-	blk->next = node->blocks;
-	node->blocks = blk;
+	blk->next = NULL;
+	if (!node->blocks)
+		node->blocks = blk;
+	else
+	{
+		cur = node->blocks;
+		while (cur->next)
+			cur = cur->next;
+		cur->next = blk;
+	}
 	return (0);
 }
 
@@ -220,8 +245,6 @@ void	free_blockchain(t_blockchain *bc)
 {
 	t_node	*node;
 	t_node	*next_node;
-	t_block	*blk;
-	t_block	*next_blk;
 
 	if (!bc)
 		return ;
@@ -229,14 +252,7 @@ void	free_blockchain(t_blockchain *bc)
 	while (node)
 	{
 		next_node = node->next;
-		blk = node->blocks;
-		while (blk)
-		{
-			next_blk = blk->next;
-			free(blk->bid);
-			free(blk);
-			blk = next_blk;
-		}
+		free_node_blocks(node);
 		free(node);
 		node = next_node;
 	}

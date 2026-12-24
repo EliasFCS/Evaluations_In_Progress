@@ -6,14 +6,14 @@ SRCS	= main.c \
 	  commands.c \
 	  chain.c \
 	  persistence.c \
-	  util.c
+	  utils.c
 
 OBJS	= $(SRCS:.c=.o)
 
 all: $(NAME)
 
 $(NAME): $(OBJS)
-	$(CC) $(CFLAGS) -o $(NAME) $(OBJS)
+	$(CC) $(CFLAGS) $(OBJS) -o $(NAME)
 
 %.o: %.c blockchain.h
 	$(CC) $(CFLAGS) -c $< -o $@
@@ -22,7 +22,7 @@ clean:
 	rm -f $(OBJS)
 
 fclean: clean
-	rm -f $(NAME)
+	rm -f $(NAME) $(NAME).exe
 
 re: fclean all
 
