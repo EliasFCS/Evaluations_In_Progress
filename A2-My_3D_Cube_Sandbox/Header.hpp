@@ -4,6 +4,8 @@
 #pragma once
 
 #include <cmath>
+#include <vector>
+#include <algorithm>
 #include "raylib.h"
 
 struct App_State {
@@ -52,6 +54,18 @@ struct App_State {
         .projection = CAMERA_PERSPECTIVE
     };
 };
+
+struct Obstacle_Cube {
+    Vector3 position;
+    float size;
+    Color fill_color;
+    Color edge_color;
+};
+
+using Draw_Cube_Edges_Fn = void (*)(Vector3 pos, float size, float thickness, Color color);
+
+const std::vector<Obstacle_Cube> &Zone_Obstacles();
+void Zone(Draw_Cube_Edges_Fn draw_edges);
 
 inline App_State App;
 

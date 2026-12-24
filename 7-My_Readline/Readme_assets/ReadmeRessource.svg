@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="CardGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0F172A" />
+      <stop offset="55%" stop-color="#1D4E89" />
+      <stop offset="100%" stop-color="#0D9488" />
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="184" height="184" rx="28" ry="28" fill="url(#CardGrad)" stroke="#2DD4BF" stroke-width="5"/>
+  <rect x="34" y="38" width="132" height="124" rx="14" ry="14" fill="#0B1324" stroke="#38BDF8" stroke-width="2.5"/>
+  <circle cx="52" cy="54" r="4.5" fill="#F87171"/>
+  <circle cx="67" cy="54" r="4.5" fill="#FBBF24"/>
+  <circle cx="82" cy="54" r="4.5" fill="#34D399"/>
+  <line x1="34" y1="68" x2="166" y2="68" stroke="#1E3A5F" stroke-width="2"/>
+  <rect x="48" y="84" width="74" height="10" rx="5" fill="#2DD4BF"/>
+  <text x="132" y="93" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="bold" fill="#38BDF8">\n</text>
+  <rect x="48" y="108" width="52" height="10" rx="5" fill="#93C5FD"/>
+  <text x="110" y="117" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="bold" fill="#38BDF8">\n</text>
+  <rect x="48" y="132" width="88" height="10" rx="5" fill="#E2E8F0"/>
+  <rect x="142" y="131" width="9" height="12" rx="2" fill="#2DD4BF"/>
+</svg>

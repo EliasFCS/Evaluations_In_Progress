@@ -85,6 +85,77 @@ void Draw_Thick_Cube_Edges(Vector3 pos, float size, float thickness, Color color
     }
 }
 
+void Resolve_Horizontal_Collisions(const std::vector<Obstacle_Cube> &obstacles) {
+    const float half_player = App.Cube_Size * 0.5f;
+
+    for (const Obstacle_Cube &obs : obstacles) {
+        const float half_obs = obs.size * 0.5f;
+
+        // Ignorer un obstacle si le joueur est clairement au-dessus ou en dessous
+        const float overlap_y =
+            std::min(App.User_Position.y + half_player, obs.position.y + half_obs) -
+            std::max(App.User_Position.y - half_player, obs.position.y - half_obs);
+        if (overlap_y <= 0.05f) {
+            continue;
+        }
+
+        const float overlap_x =
+            std::min(App.User_Position.x + half_player, obs.position.x + half_obs) -
+            std::max(App.User_Position.x - half_player, obs.position.x - half_obs);
+        const float overlap_z =
+            std::min(App.User_Position.z + half_player, obs.position.z + half_obs) -
+            std::max(App.User_Position.z - half_player, obs.position.z - half_obs);
+
+        if (overlap_x <= 0.0f || overlap_z <= 0.0f) {
+            continue;
+        }
+
+        // Pousser uniquement sur l'axe de pénétration la plus faible
+        if (overlap_x < overlap_z) {
+            const float sign = (App.User_Position.x < obs.position.x) ? -1.0f : 1.0f;
+            App.User_Position.x += sign * overlap_x;
+        } else {
+            const float sign = (App.User_Position.z < obs.position.z) ? -1.0f : 1.0f;
+            App.User_Position.z += sign * overlap_z;
+        }
+    }
+}
+
+void Resolve_Vertical_Collisions(const std::vector<Obstacle_Cube> &obstacles) {
+    const float half_player = App.Cube_Size * 0.5f;
+    const float player_bottom = App.User_Position.y - half_player;
+    const float player_top = App.User_Position.y + half_player;
+
+    for (const Obstacle_Cube &obs : obstacles) {
+        const float half_obs = obs.size * 0.5f;
+
+        const float overlap_x =
+            std::min(App.User_Position.x + half_player, obs.position.x + half_obs) -
+            std::max(App.User_Position.x - half_player, obs.position.x - half_obs);
+        const float overlap_z =
+            std::min(App.User_Position.z + half_player, obs.position.z + half_obs) -
+            std::max(App.User_Position.z - half_player, obs.position.z - half_obs);
+
+        if (overlap_x <= 0.0f || overlap_z <= 0.0f) {
+            continue;
+        }
+
+        const float obs_bottom = obs.position.y - half_obs;
+        const float obs_top = obs.position.y + half_obs;
+
+        if (player_bottom < obs_top && player_top > obs_bottom) {
+            if (App.Velocity_Y <= 0.0f && (obs_top - player_bottom) <= (player_top - obs_bottom)) {
+                App.User_Position.y = obs_top + half_player;
+                App.Velocity_Y = 0.0f;
+                App.Is_Grounded = true;
+            } else if (App.Velocity_Y > 0.0f) {
+                App.User_Position.y = obs_bottom - half_player;
+                App.Velocity_Y = 0.0f;
+            }
+        }
+    }
+}
+
 void Handle_Fullscreen_Toggle() {
     const bool fullscreen_shortcut =
         IsKeyPressed(KEY_F11) ||
@@ -191,7 +262,7 @@ void Handle_Camera_Orbit() {
     }
 }
 
-void Handle_Character_Movement(float dt) {
+void Handle_Character_Movement(float dt, const std::vector<Obstacle_Cube> &obstacles) {
     float forward_input = 0.0f;
     float right_input = 0.0f;
 
@@ -215,21 +286,26 @@ void Handle_Character_Movement(float dt) {
         move_z *= inv_len;
     }
 
-    App.User_Position.x += move_x * App.Move_Speed * dt;
-    App.User_Position.z += move_z * App.Move_Speed * dt;
-
     const float half_cube = App.Cube_Size * 0.5f;
     const float max_bound = App.Arena_Half_Size - half_cube;
-    App.User_Position.x = Clamp_Float(App.User_Position.x, -max_bound, max_bound);
-    App.User_Position.z = Clamp_Float(App.User_Position.z, -max_bound, max_bound);
 
+    // 1. Déplacement horizontal + collisions latérales
+    App.User_Position.x = Clamp_Float(App.User_Position.x + move_x * App.Move_Speed * dt, -max_bound, max_bound);
+    App.User_Position.z = Clamp_Float(App.User_Position.z + move_z * App.Move_Speed * dt, -max_bound, max_bound);
+    Resolve_Horizontal_Collisions(obstacles);
+
+    // 2. Saut
     if (IsKeyPressed(KEY_SPACE) && App.Is_Grounded) {
         App.Velocity_Y = App.Jump_Force;
         App.Is_Grounded = false;
     }
 
+    // 3. Gravité + collisions verticales
+    App.Is_Grounded = false;
     App.Velocity_Y -= App.Gravity * dt;
     App.User_Position.y += App.Velocity_Y * dt;
+
+    Resolve_Vertical_Collisions(obstacles);
 
     if (App.User_Position.y <= half_cube) {
         App.User_Position.y = half_cube;
@@ -280,6 +356,8 @@ void Loop_Project() {
     RenderTexture2D scene_target = Create_Scaled_Target(last_w, last_h, last_scale);
     Texture2D floor_tex = Create_Crisp_Floor_Texture();
 
+    const std::vector<Obstacle_Cube> &obstacles = Zone_Obstacles();
+
     // Tile texture across the arena floor
     Mesh floor_mesh = GenMeshPlane(App.Arena_Half_Size * 2.0f, App.Arena_Half_Size * 2.0f, 1, 1);
     for (int i = 0; i < floor_mesh.vertexCount * 2; i += 2) {
@@ -298,7 +376,7 @@ void Loop_Project() {
         Handle_Quality_Controls(floor_tex);
         Handle_Adaptive_Quality(dt);
         Handle_Camera_Orbit();
-        Handle_Character_Movement(dt);
+        Handle_Character_Movement(dt, obstacles);
         Update_Third_Person_Camera();
 
         const int current_w = GetScreenWidth();
@@ -316,6 +394,7 @@ void Loop_Project() {
             ClearBackground(RAYWHITE);
             BeginMode3D(App.Camera);
                 DrawModel(floor_model, { 0.0f, 0.0f, 0.0f }, 1.0f, WHITE);
+                Zone(Draw_Thick_Cube_Edges);
                 DrawCube(App.User_Position, App.Cube_Size, App.Cube_Size, App.Cube_Size, RED);
                 Draw_Thick_Cube_Edges(App.User_Position, App.Cube_Size, 0.045f, MAROON);
             EndMode3D();

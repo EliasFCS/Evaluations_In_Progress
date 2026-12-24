@@ -7,7 +7,7 @@ RAYLIB_LIBS := $(shell $(PKG_CONFIG) --libs raylib)
 LDLIBS := $(RAYLIB_LIBS)
 
 TARGET := app
-SRCS := main.cpp initialisation.cpp loop.cpp
+SRCS := main.cpp initialisation.cpp loop.cpp zone.cpp
 OBJS := $(SRCS:.cpp=.o)
 DEPS := $(SRCS:.cpp=.d)
 

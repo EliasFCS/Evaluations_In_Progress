@@ -3,140 +3,186 @@
 
 extern int READLINE_READ_SIZE;
 
-char *storage = NULL;
+char *readline_storage = NULL;
 
-static size_t my_strlen(const char *s)
+size_t readline_strlen(const char *str)
 {
-    size_t length = 0;
+    size_t len = 0;
 
-    if (!s)
+    if (!str)
         return 0;
-    while (s[length] != '\0')
-        length++;
-    return length;
+    while (str[len] != '\0')
+        len++;
+    return len;
 }
 
-static char *my_strndup(const char *s, size_t max_chars)
+void readline_copy_bytes(char *dst, const char *src, size_t count)
 {
-    char *copy = malloc(max_chars + 1);
-    size_t src_index = 0;
+    size_t index = 0;
+
+    while (index < count)
+    {
+        dst[index] = src[index];
+        index++;
+    }
+}
+
+char *readline_dup_range(const char *src, size_t len)
+{
+    char *copy = malloc(len + 1);
 
     if (!copy)
         return NULL;
-    while (src_index < max_chars && s[src_index] != '\0') {
-        copy[src_index] = s[src_index];
-        src_index++;
-    }
-    copy[src_index] = '\0';
+    readline_copy_bytes(copy, src, len);
+    copy[len] = '\0';
     return copy;
 }
 
-static char *my_strjoin_buf(char *existing, const char *chunk, ssize_t chunk_len)
+int readline_find_newline(const char *buf, size_t start, size_t len,
+    size_t *index)
 {
-    size_t existing_len = my_strlen(existing);
-    size_t append_len = (size_t)chunk_len;
-    char *joined = malloc(existing_len + append_len + 1);
-    size_t existing_index = 0;
-    size_t chunk_index = 0;
-
-    if (!joined) {
-        free(existing);
-        return NULL;
+    while (start < len)
+    {
+        if (buf[start] == '\n')
+        {
+            *index = start;
+            return 1;
+        }
+        start++;
     }
-    while (existing_index < existing_len) {
-        joined[existing_index] = existing[existing_index];
-        existing_index++;
-    }
-    while (chunk_index < append_len) {
-        joined[existing_index + chunk_index] = chunk[chunk_index];
-        chunk_index++;
-    }
-    joined[existing_index + chunk_index] = '\0';
-    free(existing);
-    return joined;
+    return 0;
 }
 
-static ssize_t find_newline(const char *s)
+int readline_append_chunk(char **buf, size_t *len, size_t *cap,
+    const char *chunk, size_t chunk_len)
 {
-    ssize_t char_index = 0;
+    size_t max_size = (size_t)-1;
+    size_t needed;
+    size_t new_cap;
+    char *new_buf;
 
-    if (!s)
-        return -1;
-    while (s[char_index] != '\0') {
-        if (s[char_index] == '\n')
-            return char_index;
-        char_index++;
+    if (chunk_len > max_size - *len - 1)
+        return 0;
+    needed = *len + chunk_len + 1;
+    if (needed > *cap)
+    {
+        new_cap = (*cap == 0) ? 64 : *cap;
+        while (new_cap < needed)
+        {
+            if (new_cap > max_size / 2)
+            {
+                new_cap = needed;
+                break;
+            }
+            new_cap *= 2;
+        }
+        new_buf = malloc(new_cap);
+        if (!new_buf)
+            return 0;
+        if (*buf != NULL)
+        {
+            readline_copy_bytes(new_buf, *buf, *len);
+            free(*buf);
+        }
+        *buf = new_buf;
+        *cap = new_cap;
     }
-    return -1;
+    readline_copy_bytes(*buf + *len, chunk, chunk_len);
+    *len += chunk_len;
+    (*buf)[*len] = '\0';
+    return 1;
+}
+
+char *readline_extract_line(char *buf, size_t len, int has_newline,
+    size_t newline_index)
+{
+    char *line;
+    size_t rem_len;
+
+    if (!buf || len == 0)
+    {
+        free(buf);
+        return NULL;
+    }
+    if (!has_newline)
+    {
+        line = readline_dup_range(buf, len);
+        free(buf);
+        return line;
+    }
+    line = readline_dup_range(buf, newline_index);
+    if (!line)
+    {
+        free(buf);
+        return NULL;
+    }
+    rem_len = len - newline_index - 1;
+    if (rem_len > 0)
+    {
+        readline_storage = readline_dup_range(buf + newline_index + 1, rem_len);
+        if (!readline_storage)
+        {
+            free(line);
+            free(buf);
+            return NULL;
+        }
+    }
+    free(buf);
+    return line;
 }
 
 void init_my_readline(void)
 {
-    if (storage != NULL) {
-        free(storage);
-        storage = NULL;
-    }
+    free(readline_storage);
+    readline_storage = NULL;
 }
 
 char *my_readline(int fd)
 {
+    char *buf;
     char *read_buffer;
+    size_t len;
+    size_t cap;
+    size_t newline_index = 0;
     ssize_t bytes_read;
-    ssize_t newline_index;
-    char *line;
-    char *remainder;
+    int has_newline;
 
     if (fd < 0 || READLINE_READ_SIZE <= 0)
         return NULL;
-
+    buf = readline_storage;
+    readline_storage = NULL;
+    len = readline_strlen(buf);
+    has_newline = readline_find_newline(buf, 0, len, &newline_index);
+    if (has_newline)
+        return readline_extract_line(buf, len, 1, newline_index);
     read_buffer = malloc((size_t)READLINE_READ_SIZE);
     if (!read_buffer)
+    {
+        free(buf);
         return NULL;
-
-    while (find_newline(storage) == -1) {
-        bytes_read = read(fd, read_buffer, (size_t)READLINE_READ_SIZE);
-        if (bytes_read < 0) {
+    }
+    cap = (buf != NULL) ? len + 1 : 0;
+    while (!has_newline)
+    {
+        bytes_read = read(fd, read_buffer, (unsigned int)READLINE_READ_SIZE);
+        if (bytes_read < 0)
+        {
             free(read_buffer);
+            free(buf);
             return NULL;
         }
         if (bytes_read == 0)
             break;
-        storage = my_strjoin_buf(storage, read_buffer, bytes_read);
-        if (!storage) {
+        if (!readline_append_chunk(&buf, &len, &cap, read_buffer,
+                (size_t)bytes_read))
+        {
             free(read_buffer);
+            free(buf);
             return NULL;
         }
+        has_newline = readline_find_newline(buf, len - (size_t)bytes_read, len,
+            &newline_index);
     }
     free(read_buffer);
-
-    if (storage == NULL || storage[0] == '\0') {
-        free(storage);
-        storage = NULL;
-        return NULL;
-    }
-
-    newline_index = find_newline(storage);
-    if (newline_index != -1) {
-        line = my_strndup(storage, (size_t)newline_index);
-        if (!line)
-            return NULL;
-        if (storage[newline_index + 1] != '\0') {
-            remainder = my_strndup(storage + newline_index + 1,
-                my_strlen(storage + newline_index + 1));
-            free(storage);
-            storage = remainder;
-            if (!storage) {
-                free(line);
-                return NULL;
-            }
-        } else {
-            free(storage);
-            storage = NULL;
-        }
-        return line;
-    }
-
-    line = storage;
-    storage = NULL;
-    return line;
+    return readline_extract_line(buf, len, has_newline, newline_index);
 }
