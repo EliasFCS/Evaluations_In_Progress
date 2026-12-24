@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 200" width="800" height="200" role="img" aria-label="My Calculator Banner">
+  <defs>
+    <linearGradient id="LinearGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#704F12" />
+      <stop offset="48%" stop-color="#221D15" />
+      <stop offset="100%" stop-color="#110E09" />
+    </linearGradient>
+
+    <radialGradient id="CenterGlow" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#FFD700" stop-opacity="0.16" />
+      <stop offset="65%" stop-color="#B07C16" stop-opacity="0.05" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+    </radialGradient>
+
+    <clipPath id="BannerClip">
+      <rect x="6" y="6" width="788" height="188" rx="35" ry="35" />
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#BannerClip)">
+    <rect x="6" y="6" width="788" height="188" fill="url(#LinearGradient)" />
+    <rect x="6" y="6" width="788" height="188" fill="url(#CenterGlow)" />
+
+    <rect x="16" y="16" width="768" height="168" rx="27" ry="27"
+          fill="none" stroke="#FFE082" stroke-opacity="0.18" stroke-width="1.2" />
+
+    <!-- Symmetrical subtle mathematical accents -->
+    <g fill="#FFE082" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="middle">
+      <text x="96" y="82" font-size="38" opacity="0.16">+</text>
+      <text x="148" y="144" font-size="34" opacity="0.13">&#8730;</text>
+      <text x="704" y="82" font-size="38" opacity="0.16">&#215;</text>
+      <text x="652" y="144" font-size="36" opacity="0.13">=</text>
+    </g>
+
+    <line x1="250" y1="118" x2="550" y2="118" stroke="#FFD700" stroke-opacity="0.38" stroke-width="1.5" />
+
+    <!-- Layered stroke behind fill for universal SVG renderer compatibility -->
+    <text x="400" y="92"
+          text-anchor="middle"
+          font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
+          font-size="52"
+          font-weight="bold"
+          fill="none"
+          stroke="#FFD700"
+          stroke-width="2.6"
+          stroke-linejoin="round">
+      My Calculator
+    </text>
+    <text x="400" y="92"
+          text-anchor="middle"
+          font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
+          font-size="52"
+          font-weight="bold"
+          fill="#FFFFFF">
+      My Calculator
+    </text>
+
+    <text x="400" y="148"
+          text-anchor="middle"
+          font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
+          font-size="14"
+          font-weight="600"
+          letter-spacing="3.5"
+          fill="#FFE082"
+          opacity="0.92">
+      JAVA SWING DESKTOP APPLICATION
+    </text>
+  </g>
+
+  <rect x="6" y="6" width="788" height="188"
+        rx="35" ry="35"
+        fill="none"
+        stroke="#FFD700"
+        stroke-width="7" />
+</svg>
