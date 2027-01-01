@@ -1,15 +1,34 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 200" width="800" height="200">
   <defs>
-    <linearGradient id="Gradient" x1="0%" y1="100%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#0F172A" />
-      <stop offset="50%" stop-color="#1D4E89" />
-      <stop offset="100%" stop-color="#0D9488" />
+    <radialGradient id="StreamBg" cx="50%" cy="50%" r="75%">
+      <stop offset="0%" stop-color="#125E75" />
+      <stop offset="38%" stop-color="#123B68" />
+      <stop offset="74%" stop-color="#0B1C34" />
+      <stop offset="100%" stop-color="#070D18" />
+    </radialGradient>
+
+    <linearGradient id="StreamBorder" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#154373" />
+      <stop offset="28%" stop-color="#0E7490" />
+      <stop offset="50%" stop-color="#2DD4BF" />
+      <stop offset="72%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#154373" />
+    </linearGradient>
+
+    <linearGradient id="StreamText" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="60%" stop-color="#E0F2FE" />
+      <stop offset="100%" stop-color="#7DD3FC" />
     </linearGradient>
   </defs>
-  <rect x="6" y="6" width="788" height="188" rx="35" ry="35" fill="url(#Gradient)" stroke="#2DD4BF" stroke-width="7"/>
+
+  <rect x="6" y="6" width="788" height="188" rx="35" ry="35"
+        fill="url(#StreamBg)" stroke="url(#StreamBorder)" stroke-width="7" />
+
   <text x="400" y="100" text-anchor="middle" dominant-baseline="central"
         font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
-        stroke="#2DD4BF" stroke-width="1.5" font-size="54" font-weight="bold" fill="#FFFFFF">
+        fill="url(#StreamText)" stroke="#071526" stroke-width="1.5" paint-order="stroke"
+        font-size="54" font-weight="bold">
     My Readline
   </text>
 </svg>
