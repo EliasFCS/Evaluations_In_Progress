@@ -57,7 +57,7 @@
 > #### Bonus:
 > <br />
 >
-> - [ ] My Calculator
+> - [x] My Calculator
 >
 > <br />
 >

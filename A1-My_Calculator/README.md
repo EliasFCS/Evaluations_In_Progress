@@ -23,10 +23,7 @@
 
 <br />
 
-<img src="./Readme_assets/ReadmeRessource.png" alt="My Calculator — Golden Theme Interface" width="250" align="center" />
-
-<br />
-<br />
+<img src="./Readme_assets/ReadmeRessource.png" alt="Golden Calculator — Golden Theme Interface" width="250" align="center" />
 
 *"Golden Theme Interface"*
 
@@ -37,7 +34,7 @@
 
 <div align="center">
 
-## {🗂️}\ Summary
+## {🗂️} Summary
 
 <br />
 
@@ -90,7 +87,7 @@
 <br />
 <br />
 
-> **Clickable Buttons** !
+> **Clickable Buttons!**
 
 </div>
 
@@ -99,7 +96,7 @@
 
 <div align="center">
 
-<h2 id="context">{📚}\ Context</h2>
+<h2 id="context">{📚} Context</h2>
 
 </div>
 
@@ -109,9 +106,9 @@
 >
 > A clean, responsive desktop utility built to perform everyday arithmetic and scientific operations without relying on external libraries or frameworks.
 >
-> Designed as a lightweight standalone application, it combines a custom-painted rounded interface, multi-resolution desktop icons, and an adaptive theme switcher capable of matching the host operating system's appearance.
+> Designed as a lightweight standalone application, it combines a custom-painted rounded interface, a single cross-platform high-resolution icon with adaptive scaling, and a theme switcher capable of matching the host operating system's appearance on Windows, Linux, and macOS.
 >
-> **Consequently, I developed `My Calculator` in Java using Swing and AWT to deliver a polished, self-contained graphical calculator.**
+> **Consequently, I developed `Golden Calculator` in Java using Swing and AWT as a modular, self-contained graphical calculator.**
 >
 > ---
 
@@ -128,7 +125,7 @@
 <br />
 <br />
 
-<h2 id="guide">{📖}\ Guide</h2>
+<h2 id="guide">{📖} Guide</h2>
 
 </div>
 
@@ -141,16 +138,21 @@
 > <br />
 > <br />
 >
-> The application is written in **Java** using standard **Swing (`javax.swing`)** and **AWT (`java.awt`)** libraries.
-> The main class **`Calculator`** extends **`JFrame`** and implements **`ActionListener`** to handle user interactions directly on the Event Dispatch Thread (**EDT**).
-> Core symbolic labels (**`⌫`**, **`√`**, **`^`**), icon sizes (`16px` to `1024px`), and error states are centralized as class constants.
+> The application is written in **Java** using standard **Swing (`javax.swing`)** and **AWT (`java.awt`)** libraries, split into focused classes inside `src/` (default package):
+> * **`Main.java`** — Entry point launching the UI on the EDT via `SwingUtilities.invokeLater(CalculatorFrame::new)`.
+> * **`CalculatorFrame.java`** — `JFrame` window, layout, menus, event wiring, and asynchronous OS theme refresh.
+> * **`CalculatorEngine.java`** — Arithmetic state machine, constants (`ERASE`, `SQRT`, `POW`, `ERROR`), and formatting.
+> * **`ThemeManager.java`** — Theme presets (`record Theme`), active selection, and OS dark-mode detection.
+> * **`UiUtils.java`** — Shared fonts/padding, anti-aliased rounded buttons (`roundedBtn`), and mipmap icon loading (`applyAppIcons`).
 
 ```java
-public class Calculator extends JFrame implements ActionListener {
+public final class Main {
+  private Main() {}
 
-  private static final String ERASE_LABEL = "\u232B", SQRT_LABEL = "\u221A", POWER_LABEL = "^", ERROR_TEXT = "Error";
-  private static final int[] ICON_SIZES = {16, 32, 64, 128, 256, 512, 1024};
-  private static final int SYSTEM_THEME_INDEX = 1;
+  public static void main(String[] args) {
+    SwingUtilities.invokeLater(CalculatorFrame::new);
+  }
+}
 ```
 
 <br />
@@ -159,17 +161,13 @@ public class Calculator extends JFrame implements ActionListener {
 
 > **Theme Architecture:**
 >
-> * Each visual preset is modeled using a Java **`record Theme(...)`** encapsulating **12 distinct color roles** (window background, display, borders, digits, operators, utilities, clear, and equals).
-> * The **`THEMES`** array defines **7 built-in color palettes** (`Golden (Default)`, `Light`, `Dark`, `Ocean`, `Emerald`, `Lavender`, `Neon`) alongside a **`System`** entry (`null` slot at index `1`) that automatically resolves to Dark or Light mode based on the operating system.
+> * Each visual preset is modeled using a compact Java **`record Theme(String name, Color... c)`** inside **`ThemeManager`** storing **12 color roles** (window background, display background/text/border, digit background/text, utility background/text, clear, operator, equals, and accent text).
+> * The **`THEMES`** array defines **7 built-in color palettes** (`Golden (Default)`, `Light`, `Dark`, `Ocean`, `Emerald`, `Lavender`, `Neon`) alongside a **`System`** entry (`null` slot at index `1`) that automatically resolves to `Dark` (`THEMES[3]`) or `Light` (`THEMES[2]`) based on the operating system.
 
 ```java
-  private record Theme(String name, Color background, Color displayBackground, Color displayText, Color displayBorder,
-      Color digitBackground, Color digitText, Color utilityBackground, Color utilityText,
-      Color clearBackground, Color operatorBackground, Color equalsBackground, Color accentText) {
-    static Theme fromHex(String name, int... hex) {
-      Color[] colors = Arrays.stream(hex).mapToObj(Color::new).toArray(Color[]::new);
-      return new Theme(name, colors[0], colors[1], colors[2], colors[3], colors[4], colors[5],
-          colors[6], colors[7], colors[8], colors[9], colors[10], colors[11]);
+  public record Theme(String name, Color... c) {
+    public static Theme of(String n, int... h) {
+      return new Theme(n, Arrays.stream(h).mapToObj(Color::new).toArray(Color[]::new));
     }
   }
 ```
@@ -178,31 +176,37 @@ public class Calculator extends JFrame implements ActionListener {
 <br />
 <br />
 
-> **Window Initialization & Multi-Resolution Icons:**
+> **Window Initialization & Cross-Platform Icon Scaling:**
 >
-> * **`main()`** schedules the GUI startup safely via **`SwingUtilities.invokeLater(Calculator::new)`**.
-> * **`buildWindow()`** configures a fixed **`345 x 500`** centered frame titled **`"Golden Calculator"`**, applies the active theme, loads icons across all **7 resolutions** (`16` to `1024`), and listens for window focus events to refresh **`System`** theme detection.
-> * **`applyAppIcons()`** sets both the window icon list and the OS taskbar/dock icon via **`Taskbar.getTaskbar()`** when supported.
+> * **`Main.main()`** schedules GUI startup safely via **`SwingUtilities.invokeLater(CalculatorFrame::new)`**.
+> * **`CalculatorFrame()`** configures a fixed **`345 x 500`** centered frame titled **`"Golden Calculator"`**, applies the default theme, loads **`src/icon.png`** via **`UiUtils.applyAppIcons(this)`**, and runs an asynchronous daemon check (`refreshSystemThemeAsync()`) to detect OS dark mode without blocking startup.
+> * **`UiUtils.applyAppIcons()`** generates crisp mipmap icons (`256px`, `128px`, `64px`, `32px`, `16px`) in memory for **`setIconImages()`** (Windows & Linux) and registers the full-resolution image via **`Taskbar.setIconImage()`** (macOS Dock & supported desktops), with a fallback to `src/icon.png` when running unpackaged.
 
 ```java
-  public static void main(String[] args) { SwingUtilities.invokeLater(Calculator::new); }
-  public Calculator() { buildWindow(); }
-
-  private void buildWindow() {
-    setTitle("Golden Calculator");
-    setSize(345, 500);
-    setLocationRelativeTo(null);
-    setResizable(false);
-    setDefaultCloseOperation(EXIT_ON_CLOSE);
-    setContentPane(buildContentPanel());
-    applyTheme();
-    applyAppIcons();
-    addWindowFocusListener(new WindowAdapter() {
-      @Override public void windowGainedFocus(WindowEvent event) {
-        if (currentThemeIndex == SYSTEM_THEME_INDEX) refreshSystemThemeAsync();
+  public static void applyAppIcons(JFrame frame) {
+    try {
+      ImageIO.setUseCache(false);
+      BufferedImage src;
+      try (var in = UiUtils.class.getResourceAsStream("/" + ICON)) {
+        Path fallback = Path.of("src", ICON);
+        src = in != null ? ImageIO.read(in) : Files.isRegularFile(fallback) ? ImageIO.read(fallback.toFile()) : null;
       }
-    });
-    setVisible(true);
+      if (src == null) return;
+      var icons = new Image[5];
+      var cur = src;
+      for (int i = 0, s = 256; i < 5; i++, s /= 2) {
+        var img = new BufferedImage(s, s, BufferedImage.TYPE_INT_ARGB);
+        var g = img.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        g.drawImage(cur, 0, 0, s, s, null);
+        g.dispose();
+        icons[i] = cur = img;
+      }
+      frame.setIconImages(Arrays.asList(icons));
+      if (Taskbar.isTaskbarSupported() && Taskbar.getTaskbar().isSupported(Taskbar.Feature.ICON_IMAGE)) {
+        Taskbar.getTaskbar().setIconImage(src);
+      }
+    } catch (Exception ignored) {}
   }
 ```
 
@@ -214,27 +218,28 @@ public class Calculator extends JFrame implements ActionListener {
 >
 > * The top bar displays the **`"By: EliasFCS"`** credit label alongside a **`Theme`** dropdown button connected to a **`JPopupMenu`**.
 > * The keypad arranges **20 custom-painted buttons** in a **`5 x 4`** grid (`C`, `⌫`, `√`, `^`, digits `0–9`, `/`, `*`, `-`, `+`, `%`, `=`).
-> * **`createRoundedButton()`** overrides **`paintComponent()`** with anti-aliased **`Graphics2D`** rendering to draw rounded buttons (`14px` corner radius) with live hover (**`brighter()`**) and press (**`darker()`**) feedback.
+> * **`UiUtils.roundedBtn()`** overrides **`paintComponent()`** with anti-aliased **`Graphics2D`** rendering to draw rounded buttons (`14px` corner radius) with live hover (**`brighter()`**) and press (**`darker()`**) feedback.
 
 ```java
-  private JButton createRoundedButton(String label, int fontSize) {
-    JButton button = new JButton(label) {
-      @Override protected void paintComponent(Graphics graphics) {
-        Graphics2D g2 = (Graphics2D) graphics.create();
+  public static JButton roundedBtn(String label, Font font) {
+    var b = new JButton(label) {
+      @Override protected void paintComponent(Graphics g) {
+        var g2 = (Graphics2D) g.create();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         Color base = getBackground();
+        if (base == null) base = Color.GRAY;
         g2.setColor(getModel().isPressed() ? base.darker() : getModel().isRollover() ? base.brighter() : base);
         g2.fillRoundRect(0, 0, getWidth(), getHeight(), 14, 14);
         g2.dispose();
-        super.paintComponent(graphics);
+        super.paintComponent(g);
       }
     };
-    button.setFont(new Font("SansSerif", Font.BOLD, fontSize));
-    button.setContentAreaFilled(false);
-    button.setBorderPainted(false);
-    button.setFocusPainted(false);
-    button.setOpaque(false);
-    return button;
+    b.setFont(font);
+    b.setContentAreaFilled(false);
+    b.setBorderPainted(false);
+    b.setFocusPainted(false);
+    b.setOpaque(false);
+    return b;
   }
 ```
 
@@ -244,21 +249,25 @@ public class Calculator extends JFrame implements ActionListener {
 
 > **Arithmetic Engine & Error Handling:**
 >
-> * **`actionPerformed()`** dispatches button commands to clear (`C`), backspace (`⌫`), immediate unary square root (`√`), digit entry, binary operators (`+`, `-`, `*`, `/`, `%`, `^`), and evaluation (`=`).
-> * **`calculate()`** safely guards against **division by zero**, **modulo by zero**, **negative square roots**, and **`NaN` / `Infinite`** exponentiation results, displaying **`"Error"`** and resetting state cleanly.
-> * **`formatNumber()`** removes redundant trailing `.0` decimals for exact integers within `|value| < 9e18`.
+> * **`CalculatorEngine.handleInput()`** dispatches button commands to clear (`C`), backspace (`⌫`), immediate unary square root (`√`), digit entry, binary operators (`+`, `-`, `*`, `/`, `%`, `^`), and evaluation (`=`).
+> * **`eval()`** safely guards against **division by zero**, **modulo by zero**, **negative square roots**, and **`NaN` / `Infinity`** overflow across all operations via **`Double.isFinite()`**, displaying **`"Error"`** and resetting state cleanly.
+> * **`format()`** removes redundant trailing `.0` decimals for exact integers within `|value| < 9e18`.
 
 ```java
-  private Double calculate(double left, double right, String operator) {
-    return switch (operator) {
-      case "+" -> left + right;
-      case "-" -> left - right;
-      case "*" -> left * right;
-      case "/" -> right == 0 ? null : left / right;
-      case "%" -> right == 0 ? null : left % right;
-      case POWER_LABEL -> { double power = Math.pow(left, right); yield (Double.isNaN(power) || Double.isInfinite(power)) ? null : power; }
-      default -> right;
+  private String eval(double r) {
+    double res = switch (op) {
+      case "+" -> stored + r;
+      case "-" -> stored - r;
+      case "*" -> stored * r;
+      case "/" -> r == 0 ? Double.NaN : stored / r;
+      case "%" -> r == 0 ? Double.NaN : stored % r;
+      case POW -> Math.pow(stored, r);
+      default -> r;
     };
+    if (!Double.isFinite(res)) return reset(ERROR);
+    if (res == 0.0) res = 0.0;
+    stored = res;
+    return setDisplay(format(res));
   }
 ```
 
@@ -269,7 +278,7 @@ public class Calculator extends JFrame implements ActionListener {
 
 <div align="center">
 
-<h2 id="more-information">{🗞️}\ More Information</h2>
+<h2 id="more-information">{🗞️} More Information</h2>
 
 <em>Technical overview of core methods, OS integration, and theme presets.</em>
 
@@ -281,17 +290,17 @@ public class Calculator extends JFrame implements ActionListener {
 >
 > **`SwingUtilities.invokeLater()`:** Schedules GUI creation and theme updates asynchronously onto Java's Event Dispatch Thread (**EDT**) to guarantee thread safety.
 >
-> **`JFrame` & `JPanel`:** Top-level desktop window and layout containers structured using `BorderLayout` (window regions) and `GridLayout(5, 4, 8, 8)` (keypad matrix).
+> **`CalculatorFrame` & `JPanel`:** Top-level desktop window and layout containers structured using `BorderLayout` (window regions) and `GridLayout(5, 4, 8, 8)` (keypad matrix).
 >
-> **`Graphics2D` & `RenderingHints`:** Used inside `createRoundedButton()` to paint smooth anti-aliased rounded corners and dynamic rollover/press states.
+> **`Graphics2D` & `RenderingHints`:** Used inside `UiUtils.roundedBtn()` for smooth anti-aliased rounded buttons and inside `UiUtils.applyAppIcons()` for bilinear mipmap icon scaling.
 >
 > **`JPopupMenu` & `JRadioButtonMenuItem`:** Implements the interactive **`Theme`** selector menu grouped via **`ButtonGroup`** so only one theme is active at a time.
 >
-> **`isSystemDarkMode()`:** Detects OS dark-mode preferences by querying **`AppsUseLightTheme`** in the Windows Registry (`reg query`) or **`AppleInterfaceStyle`** on macOS (`defaults read`), executed asynchronously on a background daemon thread (`system-theme-check`).
+> **`ThemeManager.isSystemDarkMode()`:** Detects OS dark-mode preferences across **Windows** (`%SystemRoot%\System32\reg.exe`), **macOS** (`/usr/bin/defaults`), and **Linux** (`/usr/bin/gsettings`), using fixed system paths, stream cleanup, a 2-second timeout, and an `AtomicBoolean`-guarded daemon thread.
 >
-> **`Taskbar.getTaskbar()`:** Registers the high-resolution application icon (`icon-1024.png`) with the desktop environment's taskbar or dock when supported by the OS.
+> **`Taskbar.getTaskbar()`:** Registers the `src/icon.png` asset with the desktop environment's dock or taskbar when supported (e.g., macOS).
 >
-> **`ImageIO.read()`:** Loads PNG icon assets from either the classpath resource root (`/...`) or the local `icons/` directory.
+> **`ImageIO.read()`:** Loads `icon.png` with `ImageIO.setUseCache(false)` (avoiding temporary disk cache writes) from either the classpath (`/icon.png`) or local `src/icon.png`.
 >
 > <br />
 >
@@ -320,28 +329,22 @@ public class Calculator extends JFrame implements ActionListener {
 
 > [!NOTE]
 > **Quick Terminal Commands (Compile & Run)**:
-> <br />
-> <br />
 >
-> Compile the source file into bytecode:
+> Compile all sources into `out/`:
 > ```bash
-> javac Calculator.java
+> javac -d out src/*.java
+> cp src/icon.png out/icon.png
 > ```
 >
 > Launch the compiled application:
 > ```bash
-> java Calculator
-> ```
->
-> Or launch directly from source (JDK 16+):
-> ```bash
-> java Calculator.java
+> java --enable-native-access=ALL-UNNAMED -cp out Main
 > ```
 
 <br />
 
 > [!WARNING]
-> **Working Directory:** Always execute the `java` command from the **project root directory** (`A1-My_Calculator/`), so `loadIconImage()` can locate `icons/icon-*.png` on the relative filesystem path when running unpackaged.
+> **Working Directory:** Always execute commands from the **project root directory** (`A1-My_Calculator/`), so the `src/icon.png` fallback stays reachable if `out/icon.png` was not copied.
 
 <br />
 <br />
@@ -349,7 +352,7 @@ public class Calculator extends JFrame implements ActionListener {
 
 <div align="center">
 
-<h2 id="download">{📥}\ Download</h2>
+<h2 id="download">{📥} Download</h2>
 
 </div>
 
@@ -365,7 +368,8 @@ public class Calculator extends JFrame implements ActionListener {
 > <a href="https://dev.java/" target="_blank" rel="noopener">
 >   <img src="./Readme_assets/JavaBadge.svg" alt="Java Badge" width="142" height="50" />
 > </a>
-> &nbsp;&nbsp;(**JDK 16 or higher** — required for `record`, `switch` expressions with `yield`, `var`, and `Taskbar` API)
+> 
+> &nbsp;&nbsp;(**JDK 22 or higher** — required for `record`, `switch` expressions, `Taskbar` API, `jpackage`, and the Foreign Function & Memory API for Windows title bar theming)
 >
 > <br />
 > <br />
@@ -374,13 +378,28 @@ public class Calculator extends JFrame implements ActionListener {
 > ```bash
 > java -version
 > javac -version
+> jpackage --version
 > ```
 >
 > **Clone the repository and run the application locally:**
 > ```bash
-> javac Calculator.java
-> java Calculator
+> git clone https://github.com/EliasFCS/Evaluations_In_Progress.git
+> cd Evaluations_In_Progress/A1-My_Calculator
+> javac -d out src/*.java
+> cp src/icon.png out/icon.png
+> java --enable-native-access=ALL-UNNAMED -cp out Main
 > ```
+>
+> **Convert the project to a standalone Windows `.exe` (PowerShell, JDK 22+):**
+> ```powershell
+> mkdir build\classes, build\in -Force | Out-Null
+> javac --release 22 -d build\classes src\*.java
+> jar --create --file build\in\Calculator.jar --main-class Main -C build\classes . -C src icon.png
+> Add-Type -AssemblyName System.Drawing; $b = New-Object System.Drawing.Bitmap([System.Drawing.Image]::FromFile("$PWD\src\icon.png"), 256, 256); $m = New-Object System.IO.MemoryStream; $b.Save($m, [System.Drawing.Imaging.ImageFormat]::Png); $p = $m.ToArray(); [IO.File]::WriteAllBytes("build\icon.ico", [byte[]](0,0,1,0,1,0,0,0,0,0,1,0,32,0) + [BitConverter]::GetBytes([uint32]$p.Length) + [BitConverter]::GetBytes([uint32]22) + $p)
+> jpackage --type app-image --name "Golden Calculator" --input build\in --main-jar Calculator.jar --main-class Main --icon build\icon.ico --java-options "--enable-native-access=ALL-UNNAMED" --dest build
+> ```
+>
+> The generated standalone executable is created at `build\Golden Calculator\Golden Calculator.exe` (no external installer tools required, and `src/icon.png` is converted on the fly to `.ico` for the `.exe` launcher while keeping a single cross-platform icon in the repository).
 >
 > ---
 
@@ -388,32 +407,34 @@ public class Calculator extends JFrame implements ActionListener {
 <br />
 <br />
 
-| File / Folder | Definition |
+| File | Definition |
 |:---:|:---|
-| **`Calculator.java`** | The **core of the application** containing the Swing UI, theme engine, icon loader, and calculation logic. |
-| **`icons/`** | Multi-resolution PNG application icons (`16px`, `32px`, `64px`, `128px`, `256px`, `512px`, `1024px`) for window and taskbar integration. |
-| **`Readme_assets/`** | Visual assets (`Banner.svg`, badges, and screenshots) used inside `README.md`. |
+| **`Main.java`** | Application entry point launching `CalculatorFrame` on the EDT. |
+| **`CalculatorFrame.java`** | Swing `JFrame`, layout, theme menu, and async OS theme watcher. |
+| **`CalculatorEngine.java`** | Calculation state machine, operators, error handling, and formatting. |
+| **`ThemeManager.java`** | Color palettes (`record Theme`) and cross-platform dark-mode detection. |
+| **`UiUtils.java`** | Shared fonts/padding, rounded buttons, and cross-platform icon scaling. |
+| **`icon.png`** | Single high-resolution PNG application icon scaled cleanly at runtime. |
 
 <br />
 <br />
 
 ```text
 {🗂️}: A1-My_Calculator/
-|
-├── [📁]icons/
-│   ├── icon-16.png
-│   ├── icon-32.png
-│   ├── icon-64.png
-│   ├── icon-128.png
-│   ├── icon-256.png
-│   ├── icon-512.png
-│   └── icon-1024.png
-|
-├── [📁]Readme_assets/
-│   └── *All the assets of the "[📖]/README.md"*
-|
-├── [📄]/Calculator.java
-└── [📖]/README.md
+│
+├── [📁] lib/
+├── [📁] out/
+├── [📁] Readme_assets/
+│   └── *All the assets of "[📖] README.md"*
+│
+├── [📁] src/
+│   ├── [📄] CalculatorEngine.java
+│   ├── [📄] CalculatorFrame.java
+│   ├── [📄] Main.java
+│   ├── [📄] ThemeManager.java
+│   ├── [📄] UiUtils.java
+│   └── [📄] icon.png
+└── [📖] README.md
 ```
 
 <br />
@@ -423,14 +444,18 @@ public class Calculator extends JFrame implements ActionListener {
 
 ```mermaid
 flowchart TB
-    Root((Calculator.java
-    'Main Application'))
-    B1_1(Java Swing & AWT 'Standard Library') --> Root
-    B1_2(icons/ 'Multi-Resolution PNGs') --> Root
+    Main(("Main.java\n 'Entry Point'")) --> Frame["CalculatorFrame.java\nSwing UI"]
+    Frame --> Engine["CalculatorEngine.java\nMath Logic"]
+    Frame --> Themes["ThemeManager.java\nThemes & OS Dark Mode"]
+    Frame --> Utils["UiUtils.java\nButtons & Icon"]
+    Icon["src/icon.png\nApp Icon"] --> Utils
 
-    style B1_1 fill:#232323,stroke:#F5F5F0,stroke-width:2px,color:#83F06A
-    style B1_2 fill:#232323,stroke:#F5F5F0,stroke-width:2px,color:#83F06A
-    style Root fill:#FFD700,stroke:#F5F5F0,stroke-width:2px,color:#232323
+    style Main fill:#E76F00,stroke:#F5F5F0,stroke-width:2px,color:#F5F5F0
+    style Frame fill:#0074BD,stroke:#F5F5F0,stroke-width:2px,color:#F5F5F0
+    style Engine fill:#0074BD,stroke:#F5F5F0,stroke-width:2px,color:#F5F5F0
+    style Themes fill:#0074BD,stroke:#F5F5F0,stroke-width:2px,color:#F5F5F0
+    style Utils fill:#0074BD,stroke:#F5F5F0,stroke-width:2px,color:#F5F5F0
+    style Icon fill:#0074BD,stroke:#F5F5F0,stroke-width:2px,color:#F5F5F0
 ```
 
 *"Project Composition"*
@@ -438,7 +463,7 @@ flowchart TB
 <br />
 <br />
 
-<h2 id="future">{🌌}\ Future</h2>
+<h2 id="future">{🌌} Future</h2>
 
 </div>
 
@@ -448,7 +473,7 @@ flowchart TB
 >
 > **Beyond Basic Arithmetic: Towards a Full-Featured Desktop Calculator**
 >
-> The current version of **My Calculator** provides a clean, single-file Java Swing implementation with multi-theme support and core arithmetic operations. The next evolution aims to expand both usability and mathematical capabilities while keeping the interface intuitive.
+> The current version of **Golden Calculator** provides a modular Java Swing implementation with multi-theme support and core arithmetic operations. The next evolution aims to expand both usability and mathematical capabilities while keeping the interface intuitive.
 >
 > Planned improvements include:
 >
@@ -461,10 +486,7 @@ flowchart TB
 > * **Scientific Mode Toggle:** Expand the keypad optionally with trigonometric functions (`sin`, `cos`, `tan`), logarithms (`log`, `ln`), constants (`π`, `e`), and parentheses support.
 > <br />
 >
-> * **Linux Desktop Theme Detection:** Extend `isSystemDarkMode()` to inspect GNOME/GTK color-scheme settings (`gsettings`) for complete cross-platform System theme synchronization.
-> <br />
->
-> * **Packaged Executables & Native Installers:** Bundle `Calculator.java` and `icons/` into a runnable `.jar` and native installers (`.exe`, `.dmg`, `.deb`) using `jpackage` for one-click distribution.
+> * **Native Platform Installers:** Add automated packaging scripts for one-click `.msi`, `.dmg`, and `.deb` / `.rpm` distribution via `jpackage`.
 > <br />
 >
 > **The ultimate goal is to transform this lightweight Swing utility into a versatile, cross-platform desktop calculator suite.**
@@ -476,7 +498,7 @@ flowchart TB
 
 <div align="center">
 
-<h2 id="credits">{📌}\ Credits</h2>
+<h2 id="credits">{📌} Credits</h2>
 
 </div>
 
