@@ -19,7 +19,7 @@
 
 <div align="center">
 
-# My Calculator
+# Golden Calculator
 
 <br />
 
@@ -28,8 +28,7 @@
 <br />
 <br />
 
-*"My Calculator — Golden Theme Interface"*
-*(Java Swing Desktop Application)*
+*"Golden Theme Interface"*
 
 </div>
 
@@ -124,7 +123,7 @@
 
 <br />
 
-*"Java™ Logo"*
+*"Java Logo"*
 
 <br />
 <br />
