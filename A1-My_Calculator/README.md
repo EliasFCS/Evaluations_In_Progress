@@ -7,7 +7,7 @@
 <div align="center">
 
 <a href="https://dev.java/" target="_blank" rel="noopener">
-  <img src="./Readme_assets/JavaBadge.svg" alt="Java Badge" width="156" height="55" />
+  <img src="./Readme_assets/JavaBadge.svg" alt="Java Badge" width="156" height="auto" />
 </a>
 
 </div>
